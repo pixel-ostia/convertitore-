@@ -358,18 +358,51 @@ window.rmFile = id => {
 clearBtn.onclick = () => { ST.files=[]; flistEl.innerHTML=''; refresh(); toast('Queue cleared','i'); };
 
 /* ── CONVERT ALL ── */
+const CONCURRENCY = 2; // 🔥 numero conversioni in parallelo (mobile safe)
+
+async function runQueue(queue) {
+  const workers = [];
+
+  for (let i = 0; i < CONCURRENCY; i++) {
+    workers.push((async () => {
+      while (queue.length) {
+        const e = queue.shift();
+        if (!e) break;
+
+        e.status = 'converting';
+        updItem(e);
+
+        try {
+          e.blob = await cvt(e);
+          e.status = 'done';
+        } catch (err) {
+          e.status = 'error';
+          e.err = err.message || 'Unknown error';
+          console.error('[FC]', e.name, err);
+        }
+
+        updItem(e);
+
+        // 🔥 evita blocchi UI
+        await new Promise(r => setTimeout(r, 0));
+      }
+    })());
+  }
+
+  await Promise.all(workers);
+}
+
 cvtBtn.addEventListener('click', async () => {
   const Q = ST.files.filter(f=>f.status==='queued');
   if (!Q.length) return;
-  ST.busy = true; cvtBtn.disabled = true;
+
+  ST.busy = true;
+  cvtBtn.disabled = true;
   cvtBtn.innerHTML = `<span class="spin"></span> Converting…`;
-  for (const e of Q) {
-    e.status='converting'; updItem(e);
-    try { e.blob=await cvt(e); e.status='done'; }
-    catch(err){ e.status='error'; e.err=err.message||'Unknown error'; console.error('[FC]',e.name,err); }
-    updItem(e);
-  }
-  ST.busy=false;
+
+  await runQueue([...Q]);
+
+  ST.busy = false;
   cvtBtn.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Convert All`;
   refresh();
   const ok=ST.files.filter(f=>f.status==='done').length, bad=ST.files.filter(f=>f.status==='error').length;
@@ -408,7 +441,16 @@ function cvtImg(file) {
           const s=Math.min((W-m*2)/img.width,(H-m*2)/img.height,1);
           const dw=img.width*s, dh=img.height*s;
           doc.addImage(ev.target.result, file.type==='image/png'?'PNG':'JPEG',
-            m+(W-m*2-dw)/2, m+(H-m*2-dh)/2, dw, dh);
+doc.addImage(
+  ev.target.result,
+  'JPEG', // 🔥 sempre JPEG = più veloce
+  m+(W-m*2-dw)/2,
+  m+(H-m*2-dh)/2,
+  dw,
+  dh,
+  undefined,
+  'FAST' // 🔥 compressione veloce
+);
           res(doc.output('blob'));
         } catch(e){ rej(new Error('PDF failed: '+e.message)); }
       };
@@ -533,6 +575,9 @@ async function cvtPptx(file) {
 
   const re=/^ppt\/slides\/slide(\d+)\.xml$/;
   const sls=Object.keys(zip.files).filter(p=>re.test(p)).sort((a,b)=>+a.match(re)[1]-+b.match(re)[1]);
+   if (sls.length > 20) {
+  throw new Error('Too many slides (max 20 for performance)');
+}
   if(!sls.length) throw new Error('No slides found');
 
   let sW=9144000, sH=6858000;
@@ -551,7 +596,9 @@ async function cvtPptx(file) {
   const ACC=[79,124,255],TTL=[15,20,50],BDY=[45,45,65],CAP=[110,110,140];
   const TTYPES=['title','ctrtitle','subtype'];
 
-  for(let si=0;si<sls.length;si++){
+for(let si=0;si<sls.length;si++){
+
+  await new Promise(r => setTimeout(r, 0)); // 🔥 anti-freeze mobile
     if(si>0) doc.addPage();
     const xml=new DOMParser().parseFromString(await zip.files[sls[si]].async('text'),'text/xml');
     doc.setFillColor(255,255,255); doc.rect(0,0,PW,PH,'F');
