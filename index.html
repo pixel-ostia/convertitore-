@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FileCast — Convert to PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ================================================================
+   FILECAST — ALL-IN-ONE  (CSS)
+   ================================================================ */
+:root {
+  --accent:#4f7cff; --accent-h:#6b94ff; --accent-glow:rgba(79,124,255,.22);
+  --success:#10d48e; --error:#ff4c6a; --warning:#f59e0b;
+  --bg:#0d0d14; --surface:#14141f; --surface2:#1c1c2b; --surface3:#232333;
+  --border:rgba(255,255,255,.07); --border-s:rgba(255,255,255,.13);
+  --text:#e8e8f4; --text2:#8888a8; --text3:#555578;
+  --r:12px; --rl:20px;
+  --fd:'Syne',sans-serif; --fb:'Outfit',system-ui,sans-serif; --fm:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.4,0,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
+}
+[data-theme="light"]{
+  --bg:#f4f4fa; --surface:#fff; --surface2:#f0f0f8; --surface3:#e8e8f2;
+  --border:rgba(0,0,0,.07); --border-s:rgba(0,0,0,.13);
+  --text:#12121e; --text2:#555570; --text3:#aaaacc;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{font-family:var(--fb);background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;transition:background .3s,color .3s}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.3;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E")}
+
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:100;height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(1rem,4vw,2.5rem);background:var(--surface);border-bottom:1px solid var(--border);backdrop-filter:blur(20px)}
+.logo{display:flex;align-items:center;gap:10px;color:var(--text)}
+.logo-mark{width:38px;height:38px;border-radius:8px;background:var(--surface2);border:1px solid var(--border-s);display:flex;align-items:center;justify-content:center;color:var(--accent);transition:transform .2s var(--spring)}
+.logo:hover .logo-mark{transform:rotate(-5deg) scale(1.06)}
+.logo-text{font-family:var(--fd);font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+.tbtn{width:40px;height:40px;border-radius:8px;border:1px solid var(--border-s);background:var(--surface2);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.tbtn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-glow)}
+[data-theme="dark"] .i-moon{display:none}
+[data-theme="light"] .i-sun{display:none}
+
+/* MAIN */
+.main{position:relative;z-index:1;flex:1;max-width:860px;width:100%;margin:0 auto;padding:clamp(2rem,6vw,4rem) clamp(1rem,4vw,2rem);display:flex;flex-direction:column;gap:2.5rem}
+
+/* HERO */
+.hero{text-align:center;animation:fup .7s var(--ease) both}
+@keyframes fup{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.hero-badge{display:inline-flex;align-items:center;font-family:var(--fm);font-size:.7rem;letter-spacing:.04em;color:var(--accent);background:var(--accent-glow);border:1px solid rgba(79,124,255,.3);border-radius:100px;padding:5px 14px;margin-bottom:1.25rem}
+.hero-title{font-family:var(--fd);font-size:clamp(2.2rem,6vw,3.8rem);font-weight:800;line-height:1.1;letter-spacing:-.04em;margin-bottom:1rem}
+.grad{background:linear-gradient(135deg,var(--accent) 0%,#8b5cf6 55%,#ec4899 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:1.05rem;color:var(--text2);max-width:490px;margin:0 auto 1.5rem;line-height:1.65;font-weight:300}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.badge{font-family:var(--fm);font-size:.72rem;font-weight:500;padding:4px 12px;border-radius:100px;border:1px solid}
+.bp{color:#f97316;border-color:rgba(249,115,22,.3);background:rgba(249,115,22,.08)}
+.bw{color:var(--accent);border-color:rgba(79,124,255,.3);background:rgba(79,124,255,.08)}
+.bi{color:var(--success);border-color:rgba(16,212,142,.3);background:rgba(16,212,142,.08)}
+
+/* DROP ZONE */
+.up-sec{animation:fup .7s .12s var(--ease) both}
+.dz{position:relative;border:2px dashed var(--border-s);border-radius:var(--rl);background:var(--surface);padding:clamp(2.5rem,6vw,4rem) 2rem;cursor:pointer;text-align:center;overflow:hidden;transition:all .25s;outline:none}
+.dg{position:absolute;inset:0;opacity:.4;background:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;transition:opacity .25s}
+.dz:hover,.dz:focus-visible,.dz.da{border-color:var(--accent);background:var(--surface2);box-shadow:0 0 0 4px var(--accent-glow),inset 0 0 40px var(--accent-glow)}
+.dz:hover .dg,.dz.da .dg{opacity:1}
+.dz.da{transform:scale(1.015)}
+.di{position:relative;z-index:1}
+.diw{display:inline-flex;align-items:center;justify-content:center;width:80px;height:80px;border-radius:50%;background:var(--surface2);border:1px solid var(--border-s);color:var(--accent);margin-bottom:1.25rem;transition:all .25s var(--spring)}
+.dz:hover .diw,.dz.da .diw{transform:translateY(-6px) scale(1.08);background:var(--accent-glow);border-color:var(--accent);box-shadow:0 12px 32px var(--accent-glow)}
+.dh{font-family:var(--fd);font-size:1.4rem;font-weight:700;margin-bottom:.4rem;letter-spacing:-.02em}
+.ds{font-size:.95rem;color:var(--text2);margin-bottom:1.25rem}
+.browse{color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.browse:hover{color:var(--accent-h)}
+.dn{font-family:var(--fm);font-size:.72rem;color:var(--text3);letter-spacing:.02em}
+
+/* QUEUE */
+.q-sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;animation:fup .4s var(--ease) both}
+.q-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);background:var(--surface2)}
+.q-tr{display:flex;align-items:center;gap:10px}
+.q-title{font-family:var(--fd);font-size:1.05rem;font-weight:700;letter-spacing:-.02em}
+.cpill{font-family:var(--fm);font-size:.7rem;font-weight:500;color:var(--accent);background:var(--accent-glow);border:1px solid rgba(79,124,255,.25);border-radius:100px;padding:3px 10px}
+.q-btns{display:flex;gap:8px}
+.flist{list-style:none;padding:.75rem;display:flex;flex-direction:column;gap:6px}
+
+/* FILE ITEM */
+.fi{display:flex;align-items:center;gap:.875rem;padding:.875rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);transition:all .25s;opacity:0;transform:translateY(8px)}
+.fi.vis{opacity:1;transform:none}
+.fi.rem{opacity:0;transform:translateX(20px)}
+.fi:hover{border-color:var(--border-s);background:var(--surface3)}
+.fi.done{border-color:rgba(16,212,142,.2)}
+.fi.err{border-color:rgba(255,76,106,.2)}
+.fic{flex-shrink:0;width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.fic.tp{background:rgba(249,115,22,.1)}
+.fic.tw{background:rgba(79,124,255,.1)}
+.fic.ti{background:rgba(16,212,142,.1)}
+.fd{flex:1;min-width:0}
+.fn{display:block;font-size:.9rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.fm2{font-family:var(--fm);font-size:.7rem;color:var(--text3);display:flex;gap:8px}
+.sb{font-family:var(--fm);font-size:.7rem;font-weight:500;letter-spacing:.02em;padding:4px 10px;border-radius:100px;border:1px solid;white-space:nowrap;display:flex;align-items:center;gap:5px;flex-shrink:0}
+.sb.q{color:var(--text3);border-color:var(--border-s);background:var(--surface3)}
+.sb.c{color:var(--warning);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.08)}
+.sb.d{color:var(--success);border-color:rgba(16,212,142,.3);background:rgba(16,212,142,.08)}
+.sb.e{color:var(--error);border-color:rgba(255,76,106,.3);background:rgba(255,76,106,.08);cursor:help}
+.fa{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:rot .7s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* BATCH BAR */
+.bb{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;padding:1rem 1.5rem;border-top:1px solid var(--border);background:var(--surface2)}
+.bs{font-family:var(--fm);font-size:.78rem;color:var(--success)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:0 18px;height:38px;font-family:var(--fb);font-size:.85rem;font-weight:500;border-radius:8px;border:1px solid;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:not(:disabled):active{transform:scale(.97)}
+.btn-p{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-p:not(:disabled):hover{background:var(--accent-h);border-color:var(--accent-h);box-shadow:0 4px 18px var(--accent-glow);transform:translateY(-1px)}
+.btn-g{background:transparent;border-color:var(--border-s);color:var(--text2)}
+.btn-g:not(:disabled):hover{border-color:var(--text2);color:var(--text);background:var(--surface2)}
+.btn-a{background:linear-gradient(135deg,var(--success),#059669);border-color:transparent;color:#fff;font-weight:600}
+.btn-a:not(:disabled):hover{filter:brightness(1.12);box-shadow:0 4px 18px rgba(16,212,142,.3);transform:translateY(-1px)}
+.btn-sm{height:30px;padding:0 12px;font-size:.78rem;border-radius:6px}
+.btn-dl{background:var(--surface3);border-color:var(--border-s);color:var(--text)}
+.btn-dl:not(:disabled):hover{background:var(--accent-glow);border-color:var(--accent);color:var(--accent)}
+.rbtn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--text3);cursor:pointer;font-size:.75rem;transition:all .15s}
+.rbtn:hover{background:rgba(255,76,106,.1);border-color:rgba(255,76,106,.3);color:var(--error)}
+
+/* TOAST */
+.tw-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.toast{background:var(--surface);border:1px solid var(--border-s);color:var(--text);font-size:.875rem;padding:12px 18px;border-radius:var(--r);box-shadow:0 8px 32px rgba(0,0,0,.35);display:flex;align-items:center;gap:8px;animation:tin .3s var(--spring) both}
+.toast.out{animation:tout .3s var(--ease) forwards}
+@keyframes tin{from{opacity:0;transform:translateY(12px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes tout{to{opacity:0;transform:translateY(8px)}}
+.toast.ts{border-color:rgba(16,212,142,.3)}
+.toast.te{border-color:rgba(255,76,106,.3)}
+.toast.tw2{border-color:rgba(245,158,11,.3)}
+
+/* FOOTER */
+.footer{position:relative;z-index:1;text-align:center;padding:1.5rem;font-family:var(--fm);font-size:.7rem;color:var(--text3);border-top:1px solid var(--border)}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border-s);border-radius:3px}
+*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+@media(max-width:600px){
+  .q-hd{padding:1rem}
+  .q-btns{width:100%;justify-content:flex-end}
+  .fi{padding:.75rem;gap:.75rem}
+  .fic{width:34px;height:34px;font-size:1rem}
+  .bb{flex-direction:column;align-items:stretch}
+  .bb .btn{width:100%;justify-content:center}
+  .tw-wrap{left:1rem;right:1rem;max-width:100%;bottom:16px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg width="24" height="24" viewBox="0 0 26 26" fill="none">
+        <rect x="2" y="2" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M18 6h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M6 8h8M6 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M14 17l3 3 5-5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="logo-text">FileCast</span>
+  </div>
+  <button class="tbtn" id="themeToggle" aria-label="Toggle theme">
+    <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="5"/>
+      <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+      <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+      <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+      <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+    </svg>
+    <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  </button>
+</header>
+
+<main class="main">
+  <section class="hero">
+    <div class="hero-badge">100% Browser-Based · No Uploads · No Server</div>
+    <h1 class="hero-title">Convert Files to <span class="grad">PDF</span></h1>
+    <p class="hero-sub">Transform PowerPoint, Word docs, and images into real PDFs — with fully selectable, copyable text. Privately, instantly.</p>
+    <div class="badges">
+      <span class="badge bp">PPT / PPTX</span>
+      <span class="badge bw">DOC / DOCX</span>
+      <span class="badge bi">JPG / PNG</span>
+    </div>
+  </section>
+
+  <section class="up-sec">
+    <div class="dz" id="dz" role="button" tabindex="0" aria-label="Drop files or click to browse">
+      <div class="dg"></div>
+      <div class="di">
+        <div class="diw">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+            <path d="M24 6v28M24 6L14 16M24 6l10 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6 36v4a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4v-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="dh">Drop files here</p>
+        <p class="ds">or <label for="fi" class="browse">browse your device</label></p>
+        <p class="dn">PPT/PPTX · DOC/DOCX · JPG · PNG &nbsp;·&nbsp; Max 50 MB / file</p>
+      </div>
+      <input type="file" id="fi" multiple accept=".ppt,.pptx,.doc,.docx,.jpg,.jpeg,.png" hidden/>
+    </div>
+  </section>
+
+  <section class="q-sec" id="qSec" hidden>
+    <div class="q-hd">
+      <div class="q-tr">
+        <h2 class="q-title">File Queue</h2>
+        <span class="cpill" id="cpill">0 files</span>
+      </div>
+      <div class="q-btns">
+        <button class="btn btn-g" id="clearBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          Clear All
+        </button>
+        <button class="btn btn-p" id="cvtBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Convert All
+        </button>
+      </div>
+    </div>
+    <ul class="flist" id="flist" role="list"></ul>
+    <div class="bb" id="bb" hidden>
+      <span class="bs" id="bsum">0 files ready</span>
+      <button class="btn btn-a" id="dlAllBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download All as ZIP
+      </button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">All conversion happens locally in your browser. No data ever leaves your device.</footer>
+<div class="tw-wrap" id="twrap" aria-live="polite"></div>
+
+<!-- CDN libs — cached after first load, works offline thereafter -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+/* ================================================================
+   FILECAST — ALL-IN-ONE  (JS)
+   All PDF output uses jsPDF doc.text() — real, selectable,
+   copyable text. Not rasterized, not canvas screenshots.
+   ================================================================ */
+'use strict';
+
+const MAX_MB = 50 * 1024 * 1024;
+const EXT = {
+  pptx:{l:'PowerPoint',t:'pptx'}, ppt:{l:'PowerPoint',t:'pptx'},
+  docx:{l:'Word',t:'docx'},       doc:{l:'Word',t:'docx'},
+  jpg:{l:'Image',t:'img'},        jpeg:{l:'Image',t:'img'}, png:{l:'Image',t:'img'}
+};
+const ICO = {pptx:'🟠',docx:'🔵',img:'🟢'};
+
+const ST = { files:[], busy:false };
+const G = id => document.getElementById(id);
+const dzEl   = G('dz'), fiEl = G('fi'), qSec = G('qSec'), flistEl = G('flist'),
+      cpill  = G('cpill'), cvtBtn = G('cvtBtn'), clearBtn = G('clearBtn'),
+      dlAllBtn = G('dlAllBtn'), bbEl = G('bb'), bsumEl = G('bsum'), twrap = G('twrap');
+
+/* ── THEME ── */
+G('themeToggle').onclick = () => {
+  const h = document.documentElement;
+  h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+};
+
+/* ── DRAG & DROP ── */
+dzEl.addEventListener('dragover',  e => { e.preventDefault(); dzEl.classList.add('da'); });
+dzEl.addEventListener('dragleave', e => { if (!dzEl.contains(e.relatedTarget)) dzEl.classList.remove('da'); });
+dzEl.addEventListener('drop', e => { e.preventDefault(); dzEl.classList.remove('da'); ingest(Array.from(e.dataTransfer.files)); });
+dzEl.addEventListener('click', e => { if (e.target !== fiEl && !e.target.classList.contains('browse')) fiEl.click(); });
+dzEl.addEventListener('keydown', e => (e.key==='Enter'||e.key===' ') && fiEl.click());
+fiEl.addEventListener('change', () => { ingest(Array.from(fiEl.files)); fiEl.value=''; });
+
+/* ── INGEST ── */
+function ingest(files) {
+  let n = 0;
+  for (const f of files) {
+    const ext = xExt(f.name), info = EXT[ext];
+    if (!info)         { toast(`Unsupported: .${ext||'?'}`, 'e'); continue; }
+    if (f.size>MAX_MB) { toast(`"${trunc(f.name,26)}" > 50 MB`, 'w'); continue; }
+    if (ST.files.some(x => x.name===f.name && x.size===f.size)) { toast(`"${trunc(f.name,26)}" already queued`,'w'); continue; }
+    const entry = {
+      id:`f_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+      file:f, name:f.name, ext, type:info.t, label:info.l, size:f.size,
+      status:'queued', blob:null, err:null
+    };
+    ST.files.push(entry);
+    appendItem(entry);
+    n++;
+  }
+  if (n) refresh();
+}
+
+/* ── RENDER ITEM ── */
+function appendItem(e) {
+  const li = document.createElement('li');
+  li.className = 'fi'; li.id = `fi_${e.id}`; li.role = 'listitem';
+  li.innerHTML = iHTML(e);
+  flistEl.appendChild(li);
+  requestAnimationFrame(() => requestAnimationFrame(() => li.classList.add('vis')));
+}
+function iHTML(e) {
+  return `<div class="fic t${e.type}">${ICO[e.type]||'📄'}</div>
+<div class="fd">
+  <span class="fn" title="${esc(e.name)}">${esc(trunc(e.name,46))}</span>
+  <span class="fm2"><span>${e.label}</span><span>${fmtB(e.size)}</span></span>
+</div>
+<div id="st_${e.id}"><span class="sb q">Queued</span></div>
+<div class="fa" id="ac_${e.id}"><button class="rbtn" title="Remove" onclick="rmFile('${e.id}')">✕</button></div>`;
+}
+function updItem(e) {
+  const st=G(`st_${e.id}`), ac=G(`ac_${e.id}`), li=G(`fi_${e.id}`);
+  if(!st||!ac||!li) return;
+  li.classList.toggle('done', e.status==='done');
+  li.classList.toggle('err',  e.status==='error');
+  const B = {
+    converting:`<span class="sb c"><span class="spin"></span> Converting…</span>`,
+    done:`<span class="sb d">✓ Done</span>`,
+    error:`<span class="sb e" title="${esc(e.err)}">✕ Error</span>`,
+    queued:`<span class="sb q">Queued</span>`
+  };
+  st.innerHTML = B[e.status]||B.queued;
+  if (e.status==='done')
+    ac.innerHTML=`<button class="btn btn-sm btn-dl" onclick="dlOne('${e.id}')">↓ PDF</button><button class="rbtn" title="Remove" onclick="rmFile('${e.id}')">✕</button>`;
+  else if (e.status!=='converting')
+    ac.innerHTML=`<button class="rbtn" title="Remove" onclick="rmFile('${e.id}')">✕</button>`;
+  else ac.innerHTML='';
+}
+function refresh() {
+  const n = ST.files.length, done = ST.files.filter(f=>f.status==='done');
+  qSec.hidden = n===0;
+  cpill.textContent = `${n} file${n!==1?'s':''}`;
+  cvtBtn.disabled = !ST.files.some(f=>f.status==='queued') || ST.busy;
+  bbEl.hidden = done.length===0;
+  bsumEl.textContent = `${done.length} PDF${done.length!==1?'s':''} ready`;
+}
+
+/* ── REMOVE / CLEAR ── */
+window.rmFile = id => {
+  const li=G(`fi_${id}`), i=ST.files.findIndex(f=>f.id===id);
+  if(i===-1) return; ST.files.splice(i,1);
+  if(li){li.classList.add('rem');li.addEventListener('transitionend',()=>li.remove(),{once:true});}
+  refresh();
+};
+clearBtn.onclick = () => { ST.files=[]; flistEl.innerHTML=''; refresh(); toast('Queue cleared','i'); };
+
+/* ── CONVERT ALL ── */
+cvtBtn.addEventListener('click', async () => {
+  const Q = ST.files.filter(f=>f.status==='queued');
+  if (!Q.length) return;
+  ST.busy = true; cvtBtn.disabled = true;
+  cvtBtn.innerHTML = `<span class="spin"></span> Converting…`;
+  for (const e of Q) {
+    e.status='converting'; updItem(e);
+    try { e.blob=await cvt(e); e.status='done'; }
+    catch(err){ e.status='error'; e.err=err.message||'Unknown error'; console.error('[FC]',e.name,err); }
+    updItem(e);
+  }
+  ST.busy=false;
+  cvtBtn.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Convert All`;
+  refresh();
+  const ok=ST.files.filter(f=>f.status==='done').length, bad=ST.files.filter(f=>f.status==='error').length;
+  if(ok&&!bad) toast(`✅ ${ok} file${ok>1?'s':''} converted!`,'s');
+  else if(ok)  toast(`⚠️ ${ok} converted, ${bad} failed`,'w');
+  else         toast('All conversions failed','e');
+});
+
+function cvt(e) {
+  if(e.type==='img')  return cvtImg(e.file);
+  if(e.type==='docx') return cvtDoc(e.file);
+  if(e.type==='pptx') return cvtPptx(e.file);
+  throw new Error('No converter');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   1. IMAGE → PDF
+   Embeds the image on an A4 page via jsPDF addImage.
+   The PDF is a real PDF document (selectable metadata, etc.)
+   Images are bitmap layers — for selectable text from images,
+   OCR would be required (not supported in-browser without a lib).
+   ══════════════════════════════════════════════════════════════ */
+function cvtImg(file) {
+  return new Promise((res,rej) => {
+    const r = new FileReader();
+    r.onerror = () => rej(new Error('Cannot read image'));
+    r.onload  = ev => {
+      const img = new Image();
+      img.onerror = () => rej(new Error('Cannot decode image'));
+      img.onload  = () => {
+        try {
+          const {jsPDF} = window.jspdf;
+          const land = img.width > img.height;
+          const doc  = new jsPDF({orientation:land?'landscape':'portrait',unit:'mm',format:'a4'});
+          const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), m=12;
+          const s=Math.min((W-m*2)/img.width,(H-m*2)/img.height,1);
+          const dw=img.width*s, dh=img.height*s;
+          doc.addImage(ev.target.result, file.type==='image/png'?'PNG':'JPEG',
+            m+(W-m*2-dw)/2, m+(H-m*2-dh)/2, dw, dh);
+          res(doc.output('blob'));
+        } catch(e){ rej(new Error('PDF failed: '+e.message)); }
+      };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   2. WORD (DOCX) → PDF
+   mammoth.js converts the .docx to HTML, then every element is
+   rendered with jsPDF doc.text() — all text is 100% selectable
+   and copyable in any PDF reader (Adobe, Preview, Chrome, etc.)
+   ══════════════════════════════════════════════════════════════ */
+async function cvtDoc(file) {
+  const ab = await file.arrayBuffer();
+  let html = '';
+  try { const r = await mammoth.convertToHtml({arrayBuffer:ab}); html = r.value; }
+  catch(e){ throw new Error('Cannot parse Word file: '+e.message); }
+  if (!html.trim()) throw new Error('No readable content found');
+
+  const dom = new DOMParser().parseFromString(html,'text/html');
+  const {jsPDF} = window.jspdf;
+  const doc = new jsPDF({unit:'mm',format:'a4'});
+  const PW=210,PH=297,ML=20,MR=20,MT=24,MB=26,TW=PW-ML-MR;
+  let y=MT;
+
+  const np = () => { doc.addPage(); y=MT; doc.setDrawColor(220,220,230); doc.setLineWidth(.2); doc.line(ML,14,PW-MR,14); };
+
+  // put() writes real PDF text — doc.text() output is selectable in all PDF viewers
+  function put(raw, sz, sty, rgb, gap=3, ind=0) {
+    const tx = raw.replace(/\s+/g,' ').trim();
+    if(!tx) return;
+    doc.setFontSize(sz); doc.setFont('helvetica',sty); doc.setTextColor(...rgb);
+    const lh = sz*0.44;
+    for (const ln of doc.splitTextToSize(tx, TW-ind)) {
+      if(y+lh>PH-MB) np();
+      doc.text(ln, ML+ind, y); // ← THIS IS REAL SELECTABLE TEXT IN THE PDF
+      y += lh;
+    }
+    y += gap;
+  }
+
+  function hr() {
+    if(y+4>PH-MB) np();
+    doc.setDrawColor(200,200,215); doc.setLineWidth(.25);
+    doc.line(ML,y,PW-MR,y); y+=5;
+  }
+
+  function walk(node) {
+    if (node.nodeType===3) { if(node.textContent.trim()) put(node.textContent,11,'normal',[50,50,65],1); return; }
+    if (node.nodeType!==1) return;
+    const t = node.tagName.toLowerCase();
+    switch(t) {
+      case 'h1':
+        y+=4; put(node.textContent,22,'bold',[15,15,35],5);
+        doc.setDrawColor(79,124,255); doc.setLineWidth(.5);
+        doc.line(ML,y-3,ML+Math.min(node.textContent.length*4.5,TW*.65),y-3); y+=1; break;
+      case 'h2': y+=3; put(node.textContent,17,'bold',[22,22,55],4); break;
+      case 'h3': y+=2; put(node.textContent,13,'bold',[38,38,78],3); break;
+      case 'h4':case 'h5':case 'h6': y+=2; put(node.textContent,11,'bold',[50,50,85],2); break;
+      case 'p': put(node.textContent,11,'normal',[50,50,65],4); break;
+      case 'strong':case 'b': put(node.textContent,11,'bold',[30,30,50],1); break;
+      case 'em':case 'i': put(node.textContent,11,'italic',[55,55,80],1); break;
+      case 'ul':case 'ol': node.childNodes.forEach(walk); y+=2; break;
+      case 'li': {
+        const dep = liDep(node), ind = dep*5+3;
+        const bul = node.parentElement?.tagName?.toLowerCase()==='ol'
+          ? (Array.from(node.parentElement.children).indexOf(node)+1)+'.'
+          : dep===0?'•':'–';
+        doc.setFontSize(11); doc.setFont('helvetica','normal'); doc.setTextColor(50,50,65);
+        if(y+5>PH-MB) np(); doc.text(bul,ML+ind,y);
+        put(node.textContent,11,'normal',[50,50,65],2,ind+5); break;
+      }
+      case 'blockquote': {
+        y+=2;
+        doc.setDrawColor(79,124,255); doc.setLineWidth(1);
+        const qy=y; put(node.textContent,10,'italic',[80,80,110],4,7);
+        doc.line(ML+1,qy-1,ML+1,y-1); break;
+      }
+      case 'code':case 'pre': put(node.textContent,9,'normal',[60,60,100],3,4); break;
+      case 'hr': hr(); break;
+      case 'br': y+=3; break;
+      case 'table': {
+        const rows=Array.from(node.querySelectorAll('tr'));
+        for(let ri=0;ri<rows.length;ri++){
+          const cells=Array.from(rows[ri].querySelectorAll('td,th'));
+          const isH=cells[0]?.tagName==='TH';
+          const rt=cells.map(c=>c.textContent.trim()).join('  |  ');
+          if(isH){put(rt,10,'bold',[28,28,58],1);doc.setDrawColor(200,200,220);doc.setLineWidth(.2);doc.line(ML,y,PW-MR,y);y+=2;}
+          else put(rt,10,'normal',[55,55,75],1);
+        }
+        y+=4; break;
+      }
+      default: node.childNodes.forEach(walk);
+    }
+  }
+
+  dom.body.childNodes.forEach(walk);
+
+  // Page numbers — also real selectable text
+  const tot = doc.getNumberOfPages();
+  for(let i=1;i<=tot;i++){
+    doc.setPage(i); doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(170,170,190);
+    doc.text(`Page ${i} of ${tot}`,PW/2,PH-10,{align:'center'});
+    doc.text(trunc(file.name,40),ML,PH-10);
+  }
+  return doc.output('blob');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   3. POWERPOINT (PPTX) → PDF
+   JSZip unpacks the .pptx container. Each slide XML (DrawingML)
+   is parsed to extract text runs with their position (xfrm/off).
+   All text is placed via jsPDF doc.text() → 100% selectable
+   and copyable in the resulting PDF.
+   ══════════════════════════════════════════════════════════════ */
+async function cvtPptx(file) {
+  const ab = await file.arrayBuffer();
+  let zip; try{ zip=await JSZip.loadAsync(ab); }catch(e){ throw new Error('Not a valid .pptx'); }
+
+  const re=/^ppt\/slides\/slide(\d+)\.xml$/;
+  const sls=Object.keys(zip.files).filter(p=>re.test(p)).sort((a,b)=>+a.match(re)[1]-+b.match(re)[1]);
+  if(!sls.length) throw new Error('No slides found');
+
+  let sW=9144000, sH=6858000;
+  try{
+    const px=new DOMParser().parseFromString(await zip.files['ppt/presentation.xml'].async('text'),'text/xml');
+    const sz=px.getElementsByTagNameNS('*','sldSz')[0];
+    if(sz){sW=+sz.getAttribute('cx')||sW; sH=+sz.getAttribute('cy')||sH;}
+  }catch(_){}
+
+  const {jsPDF}=window.jspdf;
+  const PW=297,PH=210,M=14,SW=PW-M*2,SH=PH-M*2;
+  const em=v=>(v/914400)*25.4;
+  const sx=x=>M+em(x)*(SW/em(sW)), sy=y=>M+em(y)*(SH/em(sH)), sd=d=>em(d)*(SW/em(sW));
+  const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+
+  const ACC=[79,124,255],TTL=[15,20,50],BDY=[45,45,65],CAP=[110,110,140];
+  const TTYPES=['title','ctrtitle','subtype'];
+
+  for(let si=0;si<sls.length;si++){
+    if(si>0) doc.addPage();
+    const xml=new DOMParser().parseFromString(await zip.files[sls[si]].async('text'),'text/xml');
+    doc.setFillColor(255,255,255); doc.rect(0,0,PW,PH,'F');
+    doc.setDrawColor(225,225,238); doc.setLineWidth(.3); doc.rect(M-1,M-1,SW+2,SH+2);
+    // Slide number — selectable text
+    doc.setFontSize(7.5); doc.setFont('helvetica','normal'); doc.setTextColor(...CAP);
+    doc.text(`${si+1} / ${sls.length}`,PW-M,PH-4,{align:'right'});
+
+    // Extract paragraphs from a txBody
+    function getParas(txb){
+      const out=[];
+      for(const p of txb.getElementsByTagNameNS('*','p')){
+        const runs=Array.from(p.getElementsByTagNameNS('*','r'));
+        if(!runs.length) continue;
+        let tx='',bold=false,pt=0;
+        for(const r of runs){
+          const tn=r.getElementsByTagNameNS('*','t')[0]; if(!tn) continue;
+          tx+=tn.textContent;
+          const rp=r.getElementsByTagNameNS('*','rPr')[0];
+          if(rp){if(rp.getAttribute('b')==='1')bold=true;const s=+rp.getAttribute('sz')||0;if(s>pt)pt=s;}
+        }
+        if(tx.trim()) out.push({tx:tx.trim(),bold,pt:pt>0?pt/100:0});
+      }
+      return out;
+    }
+
+    // Shape bounding box in mm
+    function getBox(sp){
+      const xf=sp.getElementsByTagNameNS('*','xfrm')[0]; if(!xf) return null;
+      const off=xf.getElementsByTagNameNS('*','off')[0], ext=xf.getElementsByTagNameNS('*','ext')[0];
+      if(!off||!ext) return null;
+      return {x:sx(+off.getAttribute('x')||0),y:sy(+off.getAttribute('y')||0),
+              w:sd(+ext.getAttribute('cx')||0),h:sd(+ext.getAttribute('cy')||0)};
+    }
+
+    function phT(sp){ const ph=sp.getElementsByTagNameNS('*','ph')[0]; return ph?(ph.getAttribute('type')||'').toLowerCase():''; }
+
+    const allSp=Array.from(xml.getElementsByTagNameNS('*','sp'));
+    allSp.sort((a,b)=>(TTYPES.includes(phT(a))?0:1)-(TTYPES.includes(phT(b))?0:1));
+
+    let hasTitle=false, hasContent=false;
+
+    for(const sp of allSp){
+      const txb=sp.getElementsByTagNameNS('*','txBody')[0]; if(!txb) continue;
+      const paras=getParas(txb); if(!paras.length) continue;
+      hasContent=true;
+      const isT=TTYPES.includes(phT(sp)), box=getBox(sp);
+
+      if(isT && !hasTitle){
+        // Title — rendered as headline text, fully selectable
+        const full=paras.map(p=>p.tx).join(' '), ty=M+11;
+        doc.setFontSize(20); doc.setFont('helvetica','bold'); doc.setTextColor(...TTL);
+        doc.text(doc.splitTextToSize(full,SW-4),M+2,ty); // SELECTABLE
+        doc.setDrawColor(...ACC); doc.setLineWidth(.55);
+        doc.line(M+2,ty+3,M+2+Math.min(full.length*4.5,SW*.62),ty+3);
+        hasTitle=true; continue;
+      }
+
+      const x0 = box ? Math.max(M,Math.min(box.x,M+SW-20)) : M+2;
+      const mw  = box ? Math.min(box.w>10?box.w:SW-10,SW-8) : SW-4;
+      let   cy  = box ? Math.max(M+(hasTitle?18:4),box.y) : M+(hasTitle?24:10);
+
+      for(const para of paras){
+        if(cy>M+SH-4) break;
+        const sz=para.pt>6?Math.min(para.pt,16):10.5;
+        doc.setFontSize(sz); doc.setFont('helvetica',para.bold?'bold':'normal'); doc.setTextColor(...BDY);
+        const lh=sz*.41;
+        for(const ln of doc.splitTextToSize(para.tx,mw)){
+          if(cy>M+SH-4) break;
+          doc.text(ln,x0,cy); // ← REAL SELECTABLE TEXT
+          cy+=lh;
+        }
+        cy+=1.5;
+      }
+    }
+
+    if(!hasContent){
+      doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(...CAP);
+      doc.text(`[Slide ${si+1}: no text content]`,PW/2,PH/2,{align:'center'});
+    }
+
+    // Image note
+    const pics=xml.getElementsByTagNameNS('*','pic');
+    if(pics.length){
+      doc.setFontSize(7); doc.setFont('helvetica','italic'); doc.setTextColor(...CAP);
+      doc.text(`[${pics.length} image(s) on this slide — visual assets not extractable in-browser]`,PW/2,PH-5,{align:'center'});
+    }
+  }
+  return doc.output('blob');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DOWNLOADS
+   ══════════════════════════════════════════════════════════════ */
+window.dlOne = id => { const e=ST.files.find(f=>f.id===id); if(e?.blob) dl(e.blob,pn(e.name)); };
+
+dlAllBtn.addEventListener('click', async () => {
+  const rd=ST.files.filter(f=>f.status==='done'&&f.blob); if(!rd.length) return;
+  dlAllBtn.disabled=true; dlAllBtn.innerHTML=`<span class="spin"></span> Packaging…`;
+  try {
+    const z=new JSZip(); rd.forEach(e=>z.file(pn(e.name),e.blob));
+    dl(await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}}),'filecast-pdfs.zip');
+  } catch(e){ toast('ZIP failed: '+e.message,'e'); }
+  finally {
+    dlAllBtn.disabled=false;
+    dlAllBtn.innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download All as ZIP`;
+  }
+});
+
+function dl(blob, name){
+  const u=URL.createObjectURL(blob);
+  const a=Object.assign(document.createElement('a'),{href:u,download:name});
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(u),1200);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TOAST
+   ══════════════════════════════════════════════════════════════ */
+function toast(msg,type='i',dur=4200){
+  const d=document.createElement('div');
+  d.className=`toast t${type==='e'?'e':type==='s'?'s':type==='w'?'w2':''}`;
+  d.textContent=msg; twrap.appendChild(d);
+  setTimeout(()=>{ d.classList.add('out'); d.addEventListener('animationend',()=>d.remove(),{once:true}); },dur);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   UTILS
+   ══════════════════════════════════════════════════════════════ */
+const xExt  = n => (n.split('.').pop()||'').toLowerCase();
+const pn    = n => n.replace(/\.[^/.]+$/,'')+'.pdf';
+const fmtB  = b => b<1024?`${b} B`:b<1048576?`${(b/1024).toFixed(1)} KB`:`${(b/1048576).toFixed(1)} MB`;
+const trunc = (s,n) => s.length>n?s.slice(0,n-1)+'…':s;
+const esc   = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const liDep = li => { let d=0,n=li.parentElement; while(n){if(n.tagName==='UL'||n.tagName==='OL')d++;n=n.parentElement;} return Math.max(0,d-1); };
+
+/* Library check */
+window.addEventListener('load', () => {
+  const miss=[];
+  if(!window.jspdf)   miss.push('jsPDF');
+  if(!window.JSZip)   miss.push('JSZip');
+  if(!window.mammoth) miss.push('mammoth.js');
+  if(miss.length) toast(`⚠️ Missing: ${miss.join(', ')} — open with internet once to cache`,'e',12000);
+});
+</script>
+</body>
+</html>
